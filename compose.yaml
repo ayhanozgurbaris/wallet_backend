@@ -1,0 +1,22 @@
+# Yerel geliştirme altyapısı: docker compose up -d
+# Mikroservise geçişte message broker (Kafka/RabbitMQ) ve gateway buraya eklenecek.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: wallet
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+    ports:
+      # Host'ta 5432'yi yerel PostgreSQL servisi kullanıyor, bu yüzden 5433.
+      - "5433:5432"
+    volumes:
+      - wallet-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet -d wallet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  wallet-pgdata:

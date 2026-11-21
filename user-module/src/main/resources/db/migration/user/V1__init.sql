@@ -1,0 +1,3 @@
+-- user modülü başlangıç migration'ı.
+-- Bu modülün tüm tabloları "users" şemasında yaşar.
+-- Diğer modüllerin şemalarına referans (foreign key / join) verilmez.

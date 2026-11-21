@@ -1,0 +1,3 @@
+-- wallet modülü başlangıç migration'ı.
+-- Bu modülün tüm tabloları (cüzdan, işlem/ledger) "wallet" şemasında yaşar.
+-- Kullanıcıya sadece user_id kolonu ile referans verilir; users şemasına foreign key kurulmaz.
