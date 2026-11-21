@@ -8,6 +8,13 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/wallet}
     username: ${DB_USERNAME:wallet}
     password: ${DB_PASSWORD:wallet}
+  jpa:
+    hibernate:
+      # Tabloları Hibernate oluşturmaz, Flyway oluşturur. Hibernate sadece
+      # entity'lerin tablolarla uyumlu olduğunu kontrol eder; uyumsuzsa uygulama açılmaz.
+      ddl-auto: validate
+    # Veritabanı bağlantısı sadece servis katmanında açık kalır, controller/JSON aşamasında değil.
+    open-in-view: false
   flyway:
     # Migration'ları modül bazında ModuleMigrationsConfig çalıştırır.
     enabled: false
@@ -15,6 +22,11 @@ spring:
 wallet:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+
+logging:
+  level:
+    # Öğrenme amaçlı: Hibernate'in çalıştırdığı SQL sorgularını konsolda gösterir.
+    org.hibernate.SQL: debug
 
 management:
   endpoints:

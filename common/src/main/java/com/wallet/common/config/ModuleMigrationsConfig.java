@@ -4,6 +4,8 @@ import org.flywaydb.core.Flyway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.boot.autoconfigure.orm.jpa.EntityManagerFactoryDependsOnPostProcessor;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import javax.sql.DataSource;
@@ -24,6 +26,15 @@ public class ModuleMigrationsConfig implements InitializingBean {
     public ModuleMigrationsConfig(DataSource dataSource, List<ModuleMigration> migrations) {
         this.dataSource = dataSource;
         this.migrations = migrations;
+    }
+
+    /**
+     * JPA (Hibernate) başlamadan önce migration'ların bitmesini garanti eder.
+     * Aksi halde Hibernate tabloları doğrularken (ddl-auto=validate) tablolar henüz oluşmamış olabilir.
+     */
+    @Bean
+    static EntityManagerFactoryDependsOnPostProcessor entityManagerFactoryDependsOnModuleMigrations() {
+        return new EntityManagerFactoryDependsOnPostProcessor(ModuleMigrationsConfig.class);
     }
 
     @Override

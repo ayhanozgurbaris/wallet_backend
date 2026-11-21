@@ -15,6 +15,6 @@ public interface UserApi {
 
     Optional<UserSummary> findById(Long userId);
 
-    /** Kimlik doğrulama eklenene kadar sabit (mock) kullanıcıyı döner. */
+    /** Kimlik doğrulama eklenene kadar veritabanındaki demo kullanıcıyı (id=1) döner. */
     UserSummary currentUser();
 }
