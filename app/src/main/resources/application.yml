@@ -22,6 +22,10 @@ spring:
 wallet:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  reconciliation:
+    # Mutabakat job'unun zamanlaması (saniye dakika saat gün ay haftanın-günü).
+    # Öğrenme ortamında 5 dakikada bir; gerçek sistemlerde genelde gece bir kez. "-" job'u kapatır.
+    cron: ${RECONCILIATION_CRON:0 */5 * * * *}
 
 logging:
   level:
