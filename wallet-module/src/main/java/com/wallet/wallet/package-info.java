@@ -10,4 +10,5 @@
 @ApplicationModule(displayName = "Wallet", allowedDependencies = {"user", "common"})
 package com.wallet.wallet;
 
+
 import org.springframework.modulith.ApplicationModule;

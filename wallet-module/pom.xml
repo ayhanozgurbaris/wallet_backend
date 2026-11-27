@@ -23,5 +23,10 @@
             <groupId>com.wallet</groupId>
             <artifactId>user-module</artifactId>
         </dependency>
+        <!-- @ApplicationModuleListener: modüller arası olay dinleyicisi -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-events-api</artifactId>
+        </dependency>
     </dependencies>
 </project>

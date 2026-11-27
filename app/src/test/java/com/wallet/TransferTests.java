@@ -2,7 +2,7 @@ package com.wallet;
 
 import com.wallet.common.exception.BusinessException;
 import com.wallet.wallet.internal.service.WalletService;
-import com.wallet.wallet.internal.web.dto.TransferRequest;
+import com.wallet.wallet.internal.dto.TransferRequest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
