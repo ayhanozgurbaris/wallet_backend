@@ -29,7 +29,8 @@ class WalletApplicationTests {
         mockMvc.perform(get("/api/wallet"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userName").value("Ahmet Yılmaz"))
-                .andExpect(jsonPath("$.transactions.length()").value(3));
+                .andExpect(jsonPath("$.transactions.length()").value(1))
+                .andExpect(jsonPath("$.transactions[0].title").value("Açılış bakiyesi"));
     }
 
     @Test

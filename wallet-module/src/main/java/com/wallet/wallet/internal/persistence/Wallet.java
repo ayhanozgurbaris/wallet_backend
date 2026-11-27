@@ -53,6 +53,22 @@ public class Wallet {
         this.createdAt = Instant.now();
     }
 
+    /**
+     * Bakiyeyi azaltır. Yetersiz bakiye kontrolü servis katmanında yapılır;
+     * buradaki kontrol "asla olmamalı" durumuna karşı son savunma hattıdır.
+     */
+    public void debit(BigDecimal amount) {
+        BigDecimal newBalance = balance.subtract(amount);
+        if (newBalance.signum() < 0) {
+            throw new IllegalStateException("Bakiye negatife düşemez: wallet=" + id);
+        }
+        this.balance = newBalance;
+    }
+
+    public void credit(BigDecimal amount) {
+        this.balance = balance.add(amount);
+    }
+
     public Long getId() { return id; }
     public Long getUserId() { return userId; }
     public String getWalletNumber() { return walletNumber; }

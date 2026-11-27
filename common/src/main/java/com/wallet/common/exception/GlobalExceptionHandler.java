@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -31,6 +32,13 @@ public class GlobalExceptionHandler {
                 .forEach(e -> errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
         return ResponseEntity.badRequest()
                 .body(ApiResponse.error("VALIDATION_ERROR", "Geçersiz istek", errors));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnreadable(HttpMessageNotReadableException ex) {
+        // Bozuk JSON veya yanlış tip (ör. amount: "abc")
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error("MALFORMED_REQUEST", "İstek gövdesi okunamadı"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
