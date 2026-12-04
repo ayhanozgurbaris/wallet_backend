@@ -28,6 +28,10 @@ wallet:
     cron: ${RECONCILIATION_CRON:0 */5 * * * *}
 
 logging:
+  pattern:
+    # Her log satırına seviyenin yanında correlation ID eklenir: "INFO [cid=3f2a...]".
+    # %X{correlationId:-} → MDC'deki değer; yoksa boş.
+    level: "%5p [cid=%X{correlationId:-}]"
   level:
     # Öğrenme amaçlı: Hibernate'in çalıştırdığı SQL sorgularını konsolda gösterir.
     org.hibernate.SQL: debug
@@ -36,4 +40,5 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # metrics: /actuator/metrics (liste) ve /actuator/metrics/{ad} (değer)
+        include: health,info,metrics

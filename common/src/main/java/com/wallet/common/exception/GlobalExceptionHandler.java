@@ -21,6 +21,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusiness(BusinessException ex) {
+        // Beklenen hata: stack trace gereksiz, tek satır yeterli. Correlation ID log pattern'inden gelir.
+        log.warn("İş kuralı hatası: code={} status={}", ex.getCode(), ex.getStatus().value());
         return ResponseEntity.status(ex.getStatus())
                 .body(ApiResponse.error(ex.getCode(), ex.getMessage()));
     }

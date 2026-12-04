@@ -3,6 +3,8 @@ package com.wallet.wallet.internal.service.impl;
 import com.wallet.wallet.internal.exception.TransferRejectedException;
 import com.wallet.wallet.internal.exception.WalletNotFoundException;
 import com.wallet.wallet.internal.mapper.WalletMapper;
+import com.wallet.common.exception.BusinessException;
+import com.wallet.wallet.internal.service.TransferMetrics;
 import com.wallet.wallet.internal.service.WalletNumberGenerator;
 import com.wallet.wallet.internal.service.WalletService;
 
@@ -35,21 +37,23 @@ class WalletServiceImpl implements WalletService {
     private final WalletTransactionRepository transactionRepository;
     private final WalletMapper walletMapper;
     private final WalletNumberGenerator walletNumberGenerator;
+    private final TransferMetrics transferMetrics;
 
     WalletServiceImpl(UserApi userApi, WalletRepository walletRepository,
                       WalletTransactionRepository transactionRepository, WalletMapper walletMapper,
-                      WalletNumberGenerator walletNumberGenerator) {
+                      WalletNumberGenerator walletNumberGenerator, TransferMetrics transferMetrics) {
         this.userApi = userApi;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
         this.walletMapper = walletMapper;
         this.walletNumberGenerator = walletNumberGenerator;
+        this.transferMetrics = transferMetrics;
     }
 
     @Override
     @Transactional
     public void openWalletFor(Long userId) {
-        // Şu an olay bir kez gelir, ama outbox/mesaj kuyruğu ile (Adım 2.6) "en az bir kez"
+        // Şu an olay bir kez gelir, ama outbox/mesaj kuyruğu ile (Adım 2.8) "en az bir kez"
         // teslimat olacak ve aynı olay tekrar gelebilecek.
         if (walletRepository.findIdByUserId(userId).isPresent()) {
             log.info("Kullanıcı {} için cüzdan zaten var, atlanıyor", userId);
@@ -78,6 +82,19 @@ class WalletServiceImpl implements WalletService {
     @Override
     @Transactional
     public TransferResponse transfer(TransferRequest request) {
+        try {
+            TransferResponse response = doTransfer(request);
+            transferMetrics.succeeded();
+            log.info("Transfer tamamlandı: transferId={} toWallet={} amount={}",
+                    response.transferId(), response.toWalletNumber(), response.amount());
+            return response;
+        } catch (BusinessException e) {
+            transferMetrics.rejected(e.getCode());
+            throw e;
+        }
+    }
+
+    private TransferResponse doTransfer(TransferRequest request) {
         UserSummary user = userApi.currentUser();
 
         // 1) Önce sadece ID'leri bul (kilit yok, entity yüklenmez).

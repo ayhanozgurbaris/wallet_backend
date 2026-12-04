@@ -1,2 +1,12 @@
-# Project exclude paths
-/target/
+# Tüm modüllerdeki (app, admin-module vb.) target klasörlerini gizler
+target/
+
+# IntelliJ ve sistem dosyaları (henüz ekli değilse)
+.idea/
+*.iml
+*.log
+*.postman
+postman/
+
+# Claude Code proje talimatları (sadece yerelde)
+CLAUDE.md

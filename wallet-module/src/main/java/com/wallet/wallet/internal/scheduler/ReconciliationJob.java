@@ -1,8 +1,12 @@
 package com.wallet.wallet.internal.scheduler;
 
+import com.wallet.common.logging.CorrelationId;
 import com.wallet.wallet.internal.service.ReconciliationService;
+import org.slf4j.MDC;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import java.util.UUID;
 
 /**
  * Mutabakatı düzenli aralıklarla çalıştırır. Controller ve consumer gibi ince bir giriş noktasıdır;
@@ -25,6 +29,13 @@ class ReconciliationJob {
 
     @Scheduled(cron = "${wallet.reconciliation.cron}")
     void run() {
-        reconciliationService.reconcile();
+        // Job bir HTTP isteğinden gelmediği için CorrelationIdFilter çalışmaz; ID'yi kendimiz veriyoruz.
+        // "job-" öneki, logda bu satırların bir istekten değil job'dan geldiğini gösterir.
+        MDC.put(CorrelationId.MDC_KEY, "job-reconciliation-" + UUID.randomUUID().toString().substring(0, 8));
+        try {
+            reconciliationService.reconcile();
+        } finally {
+            MDC.remove(CorrelationId.MDC_KEY);
+        }
     }
 }
