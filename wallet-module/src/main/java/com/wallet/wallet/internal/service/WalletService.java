@@ -19,13 +19,20 @@ public interface WalletService {
 
     /**
      * Giriş yapmış kullanıcının cüzdanından başka bir cüzdana para gönderir.
-     * Tek transaction'dır: iki bakiye ve iki ledger satırı ya birlikte kaydedilir ya hiç.
+     * Tek transaction'dır: iki bakiye, iki ledger satırı ve idempotency kaydı ya birlikte kaydedilir ya hiç.
      * Eşzamanlı transferlere karşı güvenlidir.
+     * <p>
+     * <b>Idempotent:</b> Aynı kullanıcı aynı {@code idempotencyKey} ile aynı isteği tekrar gönderirse
+     * para tekrar gönderilmez; ilk başarılı transferin yanıtı aynen döner. Sadece başarılı transferler
+     * hatırlanır: reddedilen bir transferin anahtarı tekrar kullanılabilir.
      *
+     * @param idempotencyKey istemcinin her yeni transfer için ürettiği benzersiz anahtar (ör. UUID), en fazla 64 karakter
+     * @throws IdempotencyKeyException   anahtar yoksa veya çok uzunsa (400), daha önce farklı bir
+     *                                   istekle kullanıldıysa (422), aynı anahtarla başka bir istek şu an işleniyorsa (409)
      * @throws TransferRejectedException alıcı yoksa (404), aynı cüzdansa, para birimi farklıysa
      *                                   veya bakiye yetersizse (422)
      */
-    TransferResponse transfer(TransferRequest request);
+    TransferResponse transfer(String idempotencyKey, TransferRequest request);
 
     /**
      * Kullanıcıya 0 bakiyeli TRY cüzdanı açar. Idempotent: kullanıcının cüzdanı zaten varsa

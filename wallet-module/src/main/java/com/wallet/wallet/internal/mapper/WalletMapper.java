@@ -49,6 +49,16 @@ public class WalletMapper {
         return new TransferResponse(transferId, to.getWalletNumber(), amount, balanceAfter);
     }
 
+    /**
+     * Daha önce yapılmış bir transferin yanıtını ledger'dan yeniden üretir (idempotent tekrar).
+     * Gönderen bacağın tutarı negatiftir; yanıtta pozitif gösterilir. balanceAfter o transferin
+     * hemen sonrasındaki bakiyedir, bugünkü bakiye değil: yanıt ilk yanıtla birebir aynı olmalı.
+     */
+    public TransferResponse toTransferResponse(WalletTransaction outgoingLeg, Wallet to) {
+        return new TransferResponse(outgoingLeg.getTransferId(), to.getWalletNumber(),
+                outgoingLeg.getAmount().negate(), outgoingLeg.getBalanceAfter());
+    }
+
     private static String titleOf(WalletTransaction tx) {
         if (tx.getDescription() != null && !tx.getDescription().isBlank()) {
             return tx.getDescription();

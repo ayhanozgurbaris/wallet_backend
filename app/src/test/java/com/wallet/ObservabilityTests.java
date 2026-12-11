@@ -71,6 +71,7 @@ class ObservabilityTests {
 
     private org.springframework.test.web.servlet.ResultActions transfer(String amount) throws Exception {
         return mockMvc.perform(post("/api/wallet/transfers").contentType(MediaType.APPLICATION_JSON)
+                .header("Idempotency-Key", java.util.UUID.randomUUID().toString())
                 .content("{\"toWalletNumber\": \"%s\", \"amount\": %s}".formatted(MEHMET_WALLET, amount)));
     }
 

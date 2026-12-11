@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -46,6 +47,7 @@ class TransferTests {
     /** Testlerin birbirini etkilememesi için bakiyeleri açılış durumuna döndürür. */
     @AfterEach
     void resetToOpeningBalances() {
+        jdbc.update("delete from wallet.transfer_idempotency_keys");
         jdbc.update("delete from wallet.wallet_transactions where type <> 'OPENING'");
         jdbc.update("""
                 update wallet.wallets w set balance =
@@ -145,7 +147,7 @@ class TransferTests {
             results.add(pool.submit(() -> {
                 startGate.await(); // tüm thread'ler hazır olana kadar bekle, sonra aynı anda başla
                 try {
-                    walletService.transfer(new TransferRequest(MEHMET_WALLET, new BigDecimal("1000.00"), null));
+                    walletService.transfer(UUID.randomUUID().toString(), new TransferRequest(MEHMET_WALLET, new BigDecimal("1000.00"), null));
                     return true;
                 } catch (BusinessException e) {
                     assertThat(e.getCode()).isEqualTo("INSUFFICIENT_BALANCE");
@@ -172,7 +174,9 @@ class TransferTests {
                 {"toWalletNumber": "%s", "amount": %s%s}
                 """.formatted(toWalletNumber, amount,
                 description == null ? "" : ", \"description\": \"%s\"".formatted(description));
-        return mockMvc.perform(post("/api/wallet/transfers").contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(post("/api/wallet/transfers")
+                .header("Idempotency-Key", UUID.randomUUID().toString()) // her istek yeni bir transfer
+                .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private BigDecimal balanceOfUser(long userId) {

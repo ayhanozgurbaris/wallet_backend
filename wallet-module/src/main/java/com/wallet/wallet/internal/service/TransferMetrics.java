@@ -12,7 +12,8 @@ import org.springframework.stereotype.Component;
  * (ör. "son 5 dakikada kaç transfer yetersiz bakiyeden reddedildi?").
  * <p>
  * {@code wallet.transfers} sayacı {@code outcome} etiketiyle (tag) ayrışır:
- * {@code success}, {@code INSUFFICIENT_BALANCE}, {@code SAME_WALLET_TRANSFER} ...
+ * {@code success}, {@code replayed} (aynı Idempotency-Key ile tekrar), {@code INSUFFICIENT_BALANCE},
+ * {@code SAME_WALLET_TRANSFER} ...
  * Etiket değerleri SINIRLI bir kümeden gelmeli: kullanıcı ID'si, tutar gibi sınırsız değerler
  * etiket yapılmaz, yoksa her değer için ayrı bir zaman serisi oluşur ve bellek şişer.
  * <p>
@@ -32,6 +33,11 @@ public class TransferMetrics {
 
     public void succeeded() {
         counter("success").increment();
+    }
+
+    /** Aynı Idempotency-Key ile tekrar gelen istek: para gönderilmedi, eski yanıt döndü. */
+    public void replayed() {
+        counter("replayed").increment();
     }
 
     public void rejected(String code) {

@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,8 +29,15 @@ class WalletController {
         return ResponseEntity.ok(walletService.getWalletSummary());
     }
 
+    /**
+     * required = false: başlık yoksa Spring kendi hatasını fırlatmasın; eksikliği servis
+     * {@code IDEMPOTENCY_KEY_REQUIRED} ile, diğer hatalarla aynı formatta bildirir.
+     */
     @PostMapping("/transfers")
-    ResponseEntity<ApiResponse<TransferResponse>> transfer(@Valid @RequestBody TransferRequest request) {
-        return ResponseEntity.ok(ApiResponse.success("Transfer tamamlandı", walletService.transfer(request)));
+    ResponseEntity<ApiResponse<TransferResponse>> transfer(
+            @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
+            @Valid @RequestBody TransferRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Transfer tamamlandı",
+                walletService.transfer(idempotencyKey, request)));
     }
 }

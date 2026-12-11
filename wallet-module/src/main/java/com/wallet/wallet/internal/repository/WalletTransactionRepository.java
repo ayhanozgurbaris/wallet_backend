@@ -7,12 +7,19 @@ import com.wallet.wallet.internal.entity.WalletTransaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import com.wallet.wallet.internal.enums.WalletTransactionType;
+
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface WalletTransactionRepository extends JpaRepository<WalletTransaction, Long> {
 
     // select ... where wallet_id = ? order by created_at desc, id desc limit 20
     List<WalletTransaction> findTop20ByWalletIdOrderByCreatedAtDescIdDesc(Long walletId);
+
+    // Bir transferin tek bir bacağı (ör. gönderen taraf: TRANSFER_OUT).
+    Optional<WalletTransaction> findByTransferIdAndType(UUID transferId, WalletTransactionType type);
 
     /**
      * Mutabakat kontrolü 1: Bakiyesi hareketlerinin toplamına eşit olmayan cüzdanlar.
