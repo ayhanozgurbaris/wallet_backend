@@ -1,0 +1,30 @@
+name: CI
+
+# Ne zaman çalışsın: master'a her push'ta ve her pull request'te
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  # Job 1: derle + tüm testleri çalıştır
+  build:
+    runs-on: ubuntu-latest          # GitHub'ın verdiği temiz bir Linux makine
+    steps:
+      - uses: actions/checkout@v4   # repoyu makineye indir
+      - uses: actions/setup-java@v4 # JDK 21 kur
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven              # ~/.m2'yi run'lar arasında sakla, daha hızlı olur
+      - name: Derle ve test et
+        run: mvn -B install         # -B: etkileşimsiz mod, log temiz olur
+
+  # Job 2: Dockerfile hâlâ çalışıyor mu (imaj bir yere gönderilmez)
+  docker:
+    needs: build                    # build yeşilse çalışır
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker imajı derle
+        run: docker build -t wallet-backend:ci .
