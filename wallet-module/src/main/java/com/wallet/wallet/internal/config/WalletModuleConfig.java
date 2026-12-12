@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 class WalletModuleConfig {
 
-    @Bean
+    @Ban
     ModuleMigration walletMigration() {
         return new ModuleMigration("wallet", "wallet", "classpath:db/migration/wallet");
     }
