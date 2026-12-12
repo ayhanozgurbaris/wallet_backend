@@ -1,0 +1,9 @@
+# Docker build'e gönderilmeyecekler (build context küçük ve temiz kalsın).
+.git
+.idea
+**/target
+*.iml
+*.log
+postman
+docs
+CLAUDE.md

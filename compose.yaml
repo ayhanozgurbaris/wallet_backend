@@ -1,4 +1,6 @@
-# Yerel geliştirme altyapısı: docker compose up -d
+# Yerel geliştirme altyapısı.
+#   Sadece veritabanı (IDE / run_spring.bat ile geliştirirken):  docker compose up -d
+#   Veritabanı + backend container'ı:                            docker compose --profile app up -d --build
 # Mikroservise geçişte message broker (Kafka/RabbitMQ) ve gateway buraya eklenecek.
 services:
   postgres:
@@ -18,5 +20,33 @@ services:
       timeout: 3s
       retries: 10
 
+  backend:
+    # "app" profili: düz "docker compose up -d" bu servisi başlatmaz. Böylece IDE'den çalışan
+    # backend ile 8080 portu için çakışmaz.
+    profiles: ["app"]
+    build: .
+    image: wallet-backend:local
+    environment:
+      # Container içinden veritabanına "localhost" ile değil servis adıyla gidilir: her container'ın
+      # kendi localhost'u vardır. Port da host portu (5433) değil, container içi port (5432).
+      DB_URL: jdbc:postgresql://postgres:5432/wallet
+      DB_USERNAME: wallet
+      DB_PASSWORD: wallet
+    ports:
+      # Host portu değiştirilebilir: BACKEND_PORT=18080 docker compose --profile app up -d
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - default
+      - wallet-net
+
 volumes:
   wallet-pgdata:
+
+networks:
+  # Frontend container'ının (ayrı repo, ayrı compose) backend'e "backend" adıyla ulaşabilmesi için
+  # sabit isimli ortak ağ. Backend bu ağı oluşturur; frontend'in compose'u ona "external" olarak katılır.
+  wallet-net:
+    name: wallet-net

@@ -2,6 +2,8 @@
 
 Mikroservise dönüştürülmeye hazır **modüler monolit** (Java 21, Spring Boot 3.3, Spring Modulith).
 
+🚀 **Projeyi ilk kez mi görüyorsunuz?** Ne yapıldığı, nasıl çalıştırıldığı ve neler denenebileceği: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+
 📐 **Mimari, modül kuralları, veri, API ve yol haritası:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Çalıştırma
