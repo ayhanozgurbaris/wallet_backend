@@ -3,7 +3,7 @@
 > Bu dosya projenin mimarisinin **güncel** özetidir. Mimariyi, modülleri, veri modelini,
 > API'yi veya altyapıyı etkileyen her değişiklikte güncellenir (bkz. [Değişiklik geçmişi](#9-değişiklik-geçmişi)).
 >
-> Son güncelleme: 2026-12-12 (D1: backend Docker imajı ve compose servisi)
+> Son güncelleme: 2026-12-15 (D2: GitHub Actions ile CI)
 >
 > Projeyi ilk kez görenler için çalıştırma ve deneme rehberi: [GETTING_STARTED.md](GETTING_STARTED.md)
 
@@ -202,6 +202,15 @@ Tüm yanıtlarda `X-Correlation-Id` başlığı döner; istemci aynı başlıkla
 
 Testler `h2` profiliyle çalışır; migration'lar her test çalıştırmasında H2'de sıfırdan uygulanır.
 
+**CI (D2):** `.github/workflows/ci.yml`, `master`'a her push'ta ve her pull request'te GitHub Actions'ta çalışır:
+
+| Job | Ne yapar | Ne zaman |
+|---|---|---|
+| `build` | Temurin JDK 21 (Maven önbelleğiyle) + `mvn -B install`: derleme ve yukarıdaki tüm testler | Her zaman |
+| `docker` | `docker build`: Dockerfile'ın hâlâ derlendiğini doğrular; imaj gönderilmez | `build` yeşilse (`needs`) |
+
+PR'da GitHub dalın `master` ile birleştirilmiş hâlini test eder. Docker build içinde de `mvn package` çalıştığı için backend iki kez derlenir; D3'te jar artifact olarak aktarılınca kalkabilir.
+
 ## 8. Yol haritası
 
 Her adımda tek bir yeni kavram; sıralama kolaydan zora. Her adım bir öncekinin araçlarını kullanır (ör. 2.6'daki metrikler 2.9'daki ölçümde, 2.7'deki idempotency 2.8'deki tekrar denemede).
@@ -253,7 +262,7 @@ Her adımda tek bir yeni kavram; sıralama kolaydan zora. Her adım bir öncekin
 | Adım | Konu | Kavram | Durum |
 |---|---|---|---|
 | D1 | Docker imajları, backend ve frontend ayrı komutlarla container'da | Multi-stage build, container ağı, ortam değişkeniyle konfigürasyon | ✅ |
-| D2 | CI: her push'ta `mvn install` ve frontend build | GitHub Actions | 🔜 |
+| D2 | CI: her push'ta ve PR'da `mvn install` (testler dahil) ve Docker build | GitHub Actions: workflow, job, step, `needs`, önbellek | ✅ |
 | D3 | `main`'e gelen her commit'te imajların registry'ye gönderilmesi | GHCR, imaj etiketleme | 🔜 |
 | D4 | Gerçek ortam (VPS / PaaS), HTTPS, secret'lar, health check | Ortamlar, secret yönetimi | 🔜 2.11'den sonra |
 
@@ -277,3 +286,4 @@ Her adımda tek bir yeni kavram; sıralama kolaydan zora. Her adım bir öncekin
 | 2026-12-05 | `docs/GETTING_STARTED.md` eklendi: yeni gelenler için yapılanlar, çalıştırma, demo verisi ve elle denenebilecek senaryolar. |
 | 2026-12-05 | Adım 2.7: transferde zorunlu `Idempotency-Key` başlığı, `transfer_idempotency_keys` tablosu (V5), tekrar isteğe aynı yanıt, `IDEMPOTENCY_KEY_*` hata kodları, `replayed` metrik sonucu, `IdempotencyTests`. |
 | 2026-12-12 | D1: iki aşamalı `Dockerfile`, `.dockerignore`, compose'a `app` profilli `backend` servisi ve frontend ile ortak `wallet-net` ağı; yol haritasına deployment hattı (D1–D4) eklendi. |
+| 2026-12-15 | D2: GitHub Actions CI (`.github/workflows/ci.yml`): `build` (JDK 21, `mvn -B install`) ve ona bağlı `docker` job'ı; push (`master`) ve pull request'te. |
