@@ -24,7 +24,30 @@ jobs:
   docker:
     needs: build                    # build yeşilse çalışır
     runs-on: ubuntu-latest
+    # Bu job'a verilen yetkiler. packages: write olmadan ghcr.io'ya yazılamaz.
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # İmajın registry'deki tam adı. Docker imaj adları küçük harf olmalı.
+      IMAGE: ghcr.io/${{ github.repository_owner }}/wallet-backend
     steps:
       - uses: actions/checkout@v4
       - name: Docker imajı derle
-        run: docker build -t wallet-backend:ci .
+        # İki etiket: commit SHA'sı (kesin sürüm) ve latest (en son).
+        # label: imajı bu repoya bağlar; GitHub'da repo sayfasında "Packages" altında görünür.
+        run: >
+          docker build
+          -t $IMAGE:${{ github.sha }}
+          -t $IMAGE:latest
+          --label org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          .
+
+      - name: ghcr.io'ya giriş yap
+        if: github.event_name == 'push'      # PR'da çalışmaz
+        # GITHUB_TOKEN'ı GitHub her run için kendisi üretir; şifre/secret eklemene gerek yok.
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: İmajı gönder
+        if: github.event_name == 'push'
+        run: docker push --all-tags $IMAGE
