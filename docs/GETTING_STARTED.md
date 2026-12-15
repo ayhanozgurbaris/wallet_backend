@@ -3,7 +3,7 @@
 > Projeyi ilk kez görenler için: ne yapıldı, nasıl çalıştırılır, neler denenebilir.
 > Mimarinin ayrıntıları (kurallar, tablolar, yol haritası) [ARCHITECTURE.md](ARCHITECTURE.md) dosyasında.
 >
-> Son güncelleme: 2026-12-15 (D2: CI)
+> Son güncelleme: 2026-12-15 (D3: imaj registry'de)
 
 ## 1. Bu proje nedir?
 
@@ -210,6 +210,12 @@ Tüm testler Docker gerektirmez (H2 ile çalışır). Önemli olanlar:
 Tam liste: [ARCHITECTURE.md §7](ARCHITECTURE.md#7-test).
 
 **GitHub'da otomatik (CI):** Aynı testler `master`'a her push'ta ve her pull request'te GitHub Actions'ta da çalışır (`.github/workflows/ci.yml`). Sonuç repo sayfasında commit'in yanında ✅/❌, ayrıntılı log **Actions** sekmesinde. Değişikliği bir dalda yapıp PR açarsanız, `master`'a girmeden önce testlerin geçip geçmediğini görürsünüz. Kasıtlı bir hata denemesi de bu yüzden dalda yapılmalı, `master`'da değil.
+
+**Hazır imaj (registry):** `master`'daki her commit'in test edilmiş imajı GitHub Container Registry'de durur; derlemeden çekip çalıştırılabilir. Paket private olduğu için önce `read:packages` yetkili bir GitHub token'ı ile `docker login ghcr.io`:
+```powershell
+docker pull ghcr.io/ayhanozgurbaris/wallet-backend:latest
+```
+Belirli bir sürüm için `latest` yerine commit SHA'sı yazılır. Paket: repo sayfasının sağ kolonunda **Packages**.
 
 ## 8. Henüz olmayanlar (bilinen sınırlar)
 
